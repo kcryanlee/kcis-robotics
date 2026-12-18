@@ -79,6 +79,33 @@ h2{font-size:clamp(28px,3.6vw,40px);font-weight:700;margin-bottom:6px}
 .res small{color:var(--mute);font-size:13px}
 @media(max-width:860px){.m{grid-template-columns:1fr 1fr}.m .meta{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.m .res{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap}}
 @media(max-width:480px){.m{grid-template-columns:1fr}}
+/* skills */
+.sk{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;margin-bottom:22px}
+.skme{background:var(--top);color:#fff;border-radius:16px;padding:clamp(18px,3vw,28px);display:grid;gap:16px}
+.skme h3{font-size:15px;font-family:Barlow,system-ui,sans-serif;font-weight:600;color:#c3c8d0}
+.skrow{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end}
+.skrow div{display:flex;flex-direction:column}
+.skrow .num{font-size:clamp(36px,5vw,52px);font-weight:800}
+.skrow .num.y{color:var(--me)}
+.skrow span{font-size:14px;color:#aab0ba}
+.skparts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.skparts div{background:#22262c;border-radius:12px;padding:12px 14px}
+.skparts b{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-size:30px;display:block;line-height:1.1}
+.skparts small{color:#aab0ba;font-size:13px}
+.sknote{margin:0;color:#dfe3e8;font-size:15px}
+.skchart{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:grid;gap:8px;align-content:start}
+.skchart h3{font-size:20px;font-weight:700;margin-bottom:4px}
+.br{display:grid;grid-template-columns:3.2em 5.2em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px}
+.br .nm{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-size:17px;font-weight:700}
+.br .rk{color:var(--mute)}
+.br .tr{height:14px;border-radius:7px;background:light-dark(#eceef1,#262a30);display:flex;overflow:hidden}
+.br .tr i{display:block;height:100%}
+.br .tr i.d{background:var(--blue)}.br .tr i.p{background:var(--red)}
+.br .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.br.me{background:light-dark(#fff6d6,#3a3112);border-radius:8px;padding:2px 4px;margin:0 -4px}
+.key{display:flex;gap:16px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:0}
+@media(max-width:860px){.sk{grid-template-columns:1fr}}
 /* standings */
 .tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:center}
 input[type=search]{font:16px Barlow,sans-serif;padding:10px 14px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:min(320px,100%)}
@@ -114,7 +141,7 @@ footer a{color:inherit}
     <div class="rec" id="rec"></div>
   </div>
 </header>
-<nav class="scroll" aria-label="Sections"><a href="#next">Next match</a><a href="#schedule">All our matches</a><a href="#standings">Division standings</a></nav>
+<nav class="scroll" aria-label="Sections"><a href="#next">Next match</a><a href="#schedule">All our matches</a><a href="#skills">Skills challenge</a><a href="#standings">Division standings</a></nav>
 
 <section class="next band" id="next" style="padding-top:20px">
   <div class="wrap" id="board"></div>
@@ -128,7 +155,20 @@ footer a{color:inherit}
   </div>
 </section>
 
-<section class="band" id="standings" style="padding-top:0">
+<section class="band" id="skills" style="padding-top:0">
+  <div class="wrap">
+    <h2>Skills challenge</h2>
+    <p class="sub">Best driver and autonomous coding runs at this event. Skills rank adds the two best scores together.</p>
+    <div class="sk"><div class="skme" id="skme"></div><div class="skchart" id="sktop"></div></div>
+    <div class="tools">
+      <input type="search" id="sq" placeholder="Find a team in skills" aria-label="Find a team in skills">
+      <label class="chk"><input type="checkbox" id="sonly"> Only teams in our matches</label>
+    </div>
+    <div class="scroll"><table id="stbl"><thead><tr><th>Rank</th><th>Team</th><th>Total</th><th>Driver</th><th>Tries</th><th>Auton coding</th><th>Tries</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<section class="band" id="standings">
   <div class="wrap">
     <h2>Division standings</h2>
     <p class="sub">All 66 teams. Blue names are our alliance partners, red names are opponents we still face or already played.</p>
@@ -154,6 +194,7 @@ let R = [[1,"14683B",4,0,0,9,24,183,80.25,100],[2,"81819K",3,0,0,6,36,141,111,13
 let M = [["Qualifier #10","2026-12-17T02:15:00-05:00","Field Skytech","red",["86608C"],["96969Z","77878Z"],100,15,true],["Qualifier #25","2026-12-17T03:30:00-05:00","Field Skytech","blue",["96969Y"],["81819X","14683C"],86,58,true],["Qualifier #36","2026-12-17T20:10:00-05:00","Field Unimicron","blue",["4694C"],["3708X","3708Z"],38,30,true],["Qualifier #52","2026-12-17T21:45:00-05:00","Field Skytech","blue",["2813Z"],["86608A","54088A"],97,80,true],["Qualifier #72","2026-12-18T00:25:00-05:00","Field Unimicron","red",["19951C"],["36688Y","4787T"],0,0,false],["Qualifier #95","2026-12-18T02:35:00-05:00","Field Kingston","red",["76371B"],["17022A","4275N"],0,0,false],["Qualifier #103","2026-12-18T03:15:00-05:00","Field Skytech","red",["86608D"],["36688X","77878X"],0,0,false],["Qualifier #121","2026-12-18T20:30:00-05:00","Field Skytech","blue",["66994V"],["14683D","92641C"],0,0,false]];
 
 let EVNAME = "PAS-VEX V5RC High School Signature Event · Dec 17–19", LIVE = false, CONN = "connecting";
+let SK = []; // [rank, team, total, driver, driverTries, auton, autonTries]
 let T = {}, N = 0, MAXAVG = 1, me, nxt, role = {};
 const BLANK = {rank:'–',w:0,l:0,t:0,wp:0,ap:0,sp:0,avg:0,hi:0};
 function derive(){
@@ -171,7 +212,7 @@ const rec = t => `${t.w}-${t.l}-${t.t}`;
 const sisters = n => n !== ME && n.startsWith('14683');
 
 function drawRec(){
-  document.getElementById('rec').innerHTML = [[`#${me.rank}`,`of ${N} teams`],[rec(me),'record'],[me.wp,'WP'],[me.ap,'AP'],[me.sp,'SP']]
+  document.getElementById('rec').innerHTML = [[`#${me.rank}`,`of ${N} teams`],[rec(me),'record'],[me.wp,'WP'],[me.ap,'AP'],[me.sp,'SP'],...(SK.find(s => s[1]===ME) ? [[`#${SK.find(s => s[1]===ME)[0]}`, 'skills']] : [])]
     .map(([v,l]) => `<div><span class="num">${esc(v)}</span><span>${esc(l)}</span></div>`).join('');
   document.getElementById('ev').textContent = 'KCIS Robotics B · ' + EVNAME;
 }
@@ -255,7 +296,46 @@ function drawStatus(){
   st.textContent = pre + ago(SNAP);
   document.getElementById('foot').innerHTML = `Data from VEX Events, last pulled ${esc(when(SNAP))} Taipei time. Standings refresh automatically about every 5 to 10 minutes, and this page picks them up without reloading. Source: <a href="https://events.vex.com/teams/V5RC/14683B">events.vex.com team page</a>. WP is win points, AP autonomous points, SP strength-of-schedule points.`;
 }
-function drawAll(){ derive(); drawRec(); drawBoard(); drawList(); drawTable(); drawStatus(); }
+function drawSkills(){
+  const mine = SK.find(s => s[1] === ME);
+  const top = SK[0], maxT = Math.max(1, ...SK.map(s => s[2]));
+  const ten = SK[Math.min(9, SK.length - 1)];
+  const el = document.getElementById('skme');
+  if (!SK.length) { el.innerHTML = '<h3>No skills runs posted yet</h3>'; document.getElementById('sktop').innerHTML = ''; drawSkTable(); return; }
+  if (!mine) {
+    el.innerHTML = `<h3>14683B skills</h3><p class="sknote">No skills runs yet. ${SK.length} teams have scores; the top total is ${top[2]}.</p>`;
+  } else {
+    const [rk, , tot, d, da, p, pa] = mine;
+    const notes = [];
+    if (!pa) notes.push('Autonomous coding has not been tried yet: any score there adds straight to the total.');
+    if (ten && mine[0] > 10) notes.push(`${ten[2] - tot + 1} more points would pass the current #10 (${esc(ten[1])}, ${ten[2]}).`);
+    if (top && top[1] !== ME) notes.push(`Leader ${esc(top[1])} has ${top[2]}.`);
+    el.innerHTML = `<h3>14683B skills</h3>
+      <div class="skrow"><div><span class="num y">#${esc(rk)}</span><span>of ${SK.length} teams with runs</span></div><div><span class="num">${tot}</span><span>total points</span></div></div>
+      <div class="skparts"><div><b>${d}</b><small>Driver · ${da} of 3 tries</small></div><div><b>${p}</b><small>Auton coding · ${pa} of 3 tries</small></div></div>
+      <p class="sknote">${notes.join(' ')}</p>`;
+  }
+  const show = SK.slice(0, 10);
+  if (mine && !show.includes(mine)) show.push(mine);
+  document.getElementById('sktop').innerHTML = `<h3>Top 10${mine && mine[0] > 10 ? ' and us' : ''}</h3>
+    <div class="key"><span><i style="background:var(--blue)"></i>Driver</span><span><i style="background:var(--red)"></i>Auton coding</span></div>` +
+    show.map(s => `<div class="br${s[1]===ME?' me':''}"><span class="rk">#${esc(s[0])}</span><span class="nm">${esc(s[1])}</span>
+      <span class="tr" role="img" aria-label="Driver ${s[3]}, auton coding ${s[5]}"><i class="d" style="width:${(s[3]/maxT*100).toFixed(1)}%"></i><i class="p" style="width:${(s[5]/maxT*100).toFixed(1)}%"></i></span><span class="v">${s[2]}</span></div>`).join('');
+  drawSkTable();
+}
+const sq = document.getElementById('sq'), sonly = document.getElementById('sonly');
+function drawSkTable(){
+  const s = sq.value.trim().toUpperCase();
+  const rows = SK.filter(r => (!s || r[1].includes(s)) && (!sonly.checked || role[r[1]] || r[1]===ME));
+  document.querySelector('#stbl tbody').innerHTML = rows.map(r => {
+    const n = r[1], k = n===ME ? 'me' : (role[n]==='b' ? 'p' : role[n] || '');
+    const tag = n===ME ? '' : role[n]==='p' ? '<span class="tag p">partner</span>' : role[n]==='o' ? '<span class="tag o">opponent</span>' : role[n]==='b' ? '<span class="tag b">both</span>' : '';
+    return `<tr class="${k}"><td>${esc(r[0])}</td><td>${esc(n)}${tag}</td><td><strong>${r[2]}</strong></td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td></tr>`;
+  }).join('') || `<tr><td colspan="7" style="text-align:center">${SK.length ? 'No team matches that search' : 'No skills runs yet'}</td></tr>`;
+}
+sq.addEventListener('input', drawSkTable);
+sonly.addEventListener('change', drawSkTable);
+function drawAll(){ derive(); drawRec(); drawBoard(); drawList(); drawSkills(); drawTable(); drawStatus(); }
 drawAll();
 const tick = setInterval(() => { const c = document.getElementById('cd'); if (c && nxt) c.textContent = countdown(nxt[1]); drawStatus(); }, 30000);
 
@@ -268,7 +348,7 @@ async function load(){
     if (!Array.isArray(d.ranks) || !Array.isArray(d.matches) || !d.ranks.length) throw new Error('bad data');
     CONN = 'ok';
     if (!(LIVE && d.snap === SNAP)) {
-      R = d.ranks; M = d.matches; SNAP = d.snap || SNAP; LIVE = true;
+      R = d.ranks; M = d.matches; SK = Array.isArray(d.skills) ? d.skills : []; SNAP = d.snap || SNAP; LIVE = true;
       if (d.eventName) EVNAME = String(d.eventName);
       drawAll();
     } else drawStatus();

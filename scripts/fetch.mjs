@@ -55,6 +55,7 @@ for (const d of cur.divisions) {
   if (cur.divisions.length === 1 || rk.some(x => x.team.name === TEAM)) { div = d.id; ranks = rk; break; }
 }
 const matches = await all(`/events/${cur.id}/divisions/${div}/matches`);
+const skillRuns = await all(`/events/${cur.id}/skills`);
 
 const R = ranks
   .map(x => [x.rank, x.team.name, x.wins, x.losses, x.ties, x.wp, x.ap, x.sp, x.average_points, x.high_score])
@@ -70,16 +71,36 @@ const M = matches
       op.teams.map(t => t.team.name), my.score, op.score, played];
   });
 
-if (!R.length) { console.log('Rankings not posted yet; leaving data.json as is.'); process.exit(0); }
+const S = buildSkills(skillRuns);
+
+if (!R.length && !S.length) { console.log('Rankings not posted yet; leaving data.json as is.'); process.exit(0); }
 
 let old = {};
 try { old = JSON.parse(await readFile(OUT, 'utf8')); } catch {}
-if (old.event === cur.id && JSON.stringify(old.ranks) === JSON.stringify(R) && JSON.stringify(old.matches) === JSON.stringify(M)) {
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+if (old.event === cur.id && same(old.ranks, R) && same(old.matches, M) && same(old.skills, S)) {
   console.log('No change.');
   process.exit(0);
 }
 const eventName = cur.id === 64562 ? 'PAS-VEX V5RC High School Signature Event · Dec 17–19' : cur.name;
-const data = { snap: new Date().toISOString(), team: TEAM, event: cur.id, eventName, ranks: R, matches: M };
+const data = { snap: new Date().toISOString(), team: TEAM, event: cur.id, eventName, ranks: R, matches: M, skills: S };
 await writeFile(OUT, JSON.stringify(data) + '\n');
-const me = R.find(r => r[1] === TEAM);
-console.log(`Updated: ${TEAM} ${me ? `#${me[0]} ${me[2]}-${me[3]}-${me[4]}` : 'unranked'}, ${M.filter(m => !m[8]).length} matches left.`);
+const me = R.find(r => r[1] === TEAM), sk = S.find(s => s[1] === TEAM);
+console.log(`Updated: ${TEAM} ${me ? `#${me[0]} ${me[2]}-${me[3]}-${me[4]}` : 'unranked'}, skills ${sk ? `#${sk[0]} (${sk[2]})` : 'none'}, ${M.filter(m => !m[8]).length} matches left.`);
+
+// Skills runs come as one row per team and type (driver / programming), each carrying
+// the team's best score, attempts and overall skills rank.
+// Output rows: [rank, team, combined, driver, driverAttempts, auton, autonAttempts]
+function buildSkills(runs) {
+  const by = {};
+  for (const r of runs) {
+    const n = r.team?.name; if (!n) continue;
+    const t = by[n] ||= { rank: r.rank, d: 0, da: 0, p: 0, pa: 0 };
+    if (r.type === 'driver') { t.d = r.score || 0; t.da = r.attempts || 0; }
+    if (r.type === 'programming') { t.p = r.score || 0; t.pa = r.attempts || 0; }
+    if (r.rank) t.rank = r.rank;
+  }
+  return Object.entries(by)
+    .map(([n, t]) => [t.rank, n, t.d + t.p, t.d, t.da, t.p, t.pa])
+    .sort((a, b) => (a[0] || 1e9) - (b[0] || 1e9) || b[2] - a[2] || b[5] - a[5]);
+}

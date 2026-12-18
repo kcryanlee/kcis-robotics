@@ -1,6 +1,6 @@
 # KCIS Robotics: 14683B match scouting
 
-A public scouting page for VEX V5 team 14683B: the next match as a red-vs-blue scoreboard, every qualifier with partner and opponent standings, and the full division standings.
+A public scouting page for VEX V5 team 14683B: the next match as a red-vs-blue scoreboard, every qualifier with partner and opponent standings, skills challenge scores, and the full division standings.
 
 - `index.html` is the page. It reloads `data.json` every minute.
 - `scripts/fetch.mjs` pulls the team's current event from the official [VEX Events API](https://events.vex.com/api/v2) and rewrites `data.json` when anything changes.
