@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14683B match scouting</title>
+<meta name="description" content="A match scouting page for VEX V5 team 14683B at the PAS-VEX Signature Event. It shows the next qualifier as a red-versus-blue scoreboard, every remaining match with partner and opponent rankings, and the full division standings table. Looks like an arena scoreboard with alliance colours; also known as a scouting sheet or match preview.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f3f5,#121417);--card:light-dark(#fff,#1c1f24);--ink:light-dark(#15171a,#eef0f3);--mute:light-dark(#5b6068,#a3a9b3);
+--line:light-dark(#dcdfe4,#2e333a);--red:#d7262e;--blue:#1d5fd1;--redbg:light-dark(#fde8e9,#3a1416);--bluebg:light-dark(#e6eefc,#122340);
+--me:#ffc928;--top:#16181c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;line-height:1.05;margin:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--top);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
+header h1{font-size:clamp(32px,5vw,52px);font-weight:800}
+header h1 b{color:var(--me)}
+header p{margin:4px 0 0;color:#c3c8d0}
+.rec{display:flex;gap:18px;flex-wrap:wrap}
+.rec div{display:flex;flex-direction:column}
+.rec .num{font-size:40px;font-weight:700;color:#fff}
+.rec span{font-size:13px;color:#aab0ba}
+nav.scroll{display:flex;gap:6px;background:var(--top);padding:0 max(5vw,16px) 12px;border-bottom:1px solid #000}
+nav a{color:#dfe3e8;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:600;white-space:nowrap}
+nav a:hover,nav a:focus-visible{background:#2a2e35;outline:none}
+/* scoreboard */
+.next{background:var(--top);color:#fff;padding-top:8px}
+.board{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);border-radius:16px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.side{padding:clamp(16px,3vw,32px);display:flex;flex-direction:column;gap:14px}
+.side.red{background:linear-gradient(160deg,#e4363d,#a9161d)}
+.side.blue{background:linear-gradient(200deg,#2b6fe2,#123f99)}
+.side h3{font-size:15px;font-family:Barlow,system-ui,sans-serif;font-weight:600;opacity:.9}
+.vs{background:#0c0d10;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px clamp(10px,2vw,28px);text-align:center;gap:4px}
+.vs .num{font-size:clamp(28px,4vw,44px);font-weight:800}
+.vs small{color:#aab0ba;font-size:13px}
+.vs .when{font-size:15px;font-weight:600;color:var(--me)}
+.tm{background:rgba(0,0,0,.18);border-radius:12px;padding:12px 14px}
+.tm.me{background:rgba(255,255,255,.95);color:#15171a}
+.tm .row1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tm .num{font-size:30px;font-weight:700}
+.tm .rk{font-weight:600;font-size:15px}
+.tm .st{font-size:13px;opacity:.85}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.25);margin-top:8px;overflow:hidden}
+.tm.me .bar{background:#e3e5e9}
+.bar i{display:block;height:100%;background:currentColor;border-radius:3px}
+.edge{margin-top:18px;display:grid;gap:6px;color:#dfe3e8}
+.edge .meter{display:flex;height:14px;border-radius:7px;overflow:hidden}
+.edge .meter b{display:block}
+.edge p{margin:0;font-size:15px}
+@media(max-width:640px){.board{grid-template-columns:1fr}.vs{flex-direction:row;flex-wrap:wrap;gap:6px 12px}}
+/* schedule */
+h2{font-size:clamp(28px,3.6vw,40px);font-weight:700;margin-bottom:6px}
+.sub{color:var(--mute);margin:0 0 20px}
+.list{display:grid;gap:12px}
+.m{background:var(--card);border:1px solid var(--line);border-radius:14px;display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1fr) 120px;overflow:hidden}
+.m>div{padding:14px 16px}
+.m .meta .num{font-size:26px;font-weight:700}
+.m .meta div{font-size:14px;color:var(--mute)}
+.m .al{display:flex;flex-direction:column;gap:6px}
+.m .al.red{background:var(--redbg)}.m .al.blue{background:var(--bluebg)}
+.m .al h4{margin:0;font-size:13px;font-weight:600;color:var(--mute)}
+.t{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.t b{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-size:19px}
+.t.me b{background:var(--me);color:#15171a;padding:0 6px;border-radius:4px}
+.t span{color:var(--mute);white-space:nowrap}
+.m .res{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px}
+.pill{font-weight:700;font-size:14px;padding:3px 10px;border-radius:999px}
+.pill.w{background:#1f9d55;color:#fff}.pill.l{background:#555b63;color:#fff}
+.pill.up{background:var(--me);color:#15171a}.pill.f{background:light-dark(#e9ebef,#2a2e35);color:var(--ink)}
+.res .num{font-size:22px;font-weight:700}
+.res small{color:var(--mute);font-size:13px}
+@media(max-width:860px){.m{grid-template-columns:1fr 1fr}.m .meta{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.m .res{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap}}
+@media(max-width:480px){.m{grid-template-columns:1fr}}
+/* standings */
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:center}
+input[type=search]{font:16px Barlow,sans-serif;padding:10px 14px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:min(320px,100%)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.chk input{width:20px;height:20px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:12px;overflow:hidden;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;color:var(--mute);font-weight:600;background:light-dark(#f7f8fa,#181b1f)}
+th:nth-child(2),td:nth-child(2),th:nth-child(1),td:nth-child(1){text-align:left}
+td:nth-child(2){font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-size:18px;font-weight:700}
+tr.me td{background:light-dark(#fff6d6,#3a3112)}
+tr.p td:nth-child(2){color:var(--blue)}
+tr.o td:nth-child(2){color:var(--red)}
+.tag{font-family:Barlow;font-size:12px;font-weight:600;margin-left:6px;padding:1px 7px;border-radius:999px;vertical-align:2px}
+.tag.p{background:var(--bluebg);color:var(--blue)}.tag.o{background:var(--redbg);color:var(--red)}.tag.b{background:light-dark(#eee,#333);color:var(--mute)}
+.status{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:4px 12px;border-radius:999px;background:#2a2e35;color:#dfe3e8}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:#8a9099}
+.status.on::before{background:#35d07f;box-shadow:0 0 0 3px rgba(53,208,127,.25)}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:16px">
+  <div class="wrap">
+    <div>
+      <h1><b>14683B</b> match scouting</h1>
+      <p id="ev">KCIS Robotics B · PAS-VEX V5RC High School Signature Event · Dec 17–19</p>
+      <p><span id="status" class="status off">Saved snapshot</span></p>
+    </div>
+    <div class="rec" id="rec"></div>
+  </div>
+</header>
+<nav class="scroll" aria-label="Sections"><a href="#next">Next match</a><a href="#schedule">All our matches</a><a href="#standings">Division standings</a></nav>
+
+<section class="next band" id="next" style="padding-top:20px">
+  <div class="wrap" id="board"></div>
+</section>
+
+<section class="band" id="schedule">
+  <div class="wrap">
+    <h2>Every qualifier, with partner and opponent standings</h2>
+    <p class="sub">Each team is shown with its current rank and record. Times are Taipei time. The bar under the scoreboard compares the two alliances' combined average scores.</p>
+    <div class="list" id="list"></div>
+  </div>
+</section>
+
+<section class="band" id="standings" style="padding-top:0">
+  <div class="wrap">
+    <h2>Division standings</h2>
+    <p class="sub">All 66 teams. Blue names are our alliance partners, red names are opponents we still face or already played.</p>
+    <div class="tools">
+      <input type="search" id="q" placeholder="Find a team, like 2813Z" aria-label="Find a team">
+      <label class="chk"><input type="checkbox" id="only"> Only teams in our matches</label>
+    </div>
+    <div class="scroll"><table id="tbl"><thead><tr><th>Rank</th><th>Team</th><th>W-L-T</th><th>WP</th><th>AP</th><th>SP</th><th>Avg</th><th>High</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap" id="foot"></div>
+</footer>
+
+<script>
+{
+let SNAP = "2026-12-18T03:26:16.847Z";
+const ME = "14683B";
+// [rank, team, w, l, t, wp, ap, sp, avg, high]
+let R = [[1,"14683B",4,0,0,9,24,183,80.25,100],[2,"81819K",3,0,0,6,36,141,111,135],[3,"2572B",4,0,0,8,42,89,139.75,210],[4,"66799T",3,0,0,6,24,249,138,163],[5,"96969Y",4,0,0,8,30,175,107.5,127],[6,"36688X",4,0,0,8,18,169,114,163],[7,"5868B",3,0,0,6,12,108,111.33,183],[8,"2813Z",3,1,0,7,36,315,118.75,181],[9,"92641A",3,1,0,6,36,211,75,115],[10,"66996Z",3,1,0,6,36,116,113,175],[11,"96969Z",3,1,0,6,24,110,74.5,135],[12,"23083Z",3,1,0,6,18,157,82.25,122],[13,"15167A",3,1,0,6,12,250,92.75,144],[14,"1599N",2,1,0,4,36,145,89.67,122],[15,"66994D",2,1,0,4,30,190,86.33,135],[16,"4253Z",2,1,0,4,30,157,145.67,210],[17,"81819X",2,1,0,4,24,201,97.33,118],[18,"4275Z",2,1,0,4,24,194,87.67,120],[19,"4253S",2,1,0,4,24,169,82.67,100],[20,"23083Y",2,1,0,4,24,154,99.33,135],[21,"67000A",2,1,0,4,24,144,73,125],[22,"78181A",2,1,0,4,24,113,105,175],[23,"4787X",2,1,0,4,24,31,106,183],[24,"17022A",2,1,0,4,18,215,82.33,127],[25,"66799X",2,1,0,4,18,139,107.33,175],[26,"4253T",2,1,0,4,18,83,72,130],[27,"3866F",2,1,0,4,12,133,128,181],[28,"66994V",2,1,0,4,12,112,88.33,115],[29,"3952B",2,1,0,4,12,109,62.33,95],[30,"2732Z",2,1,0,4,12,57,72.33,142],[31,"4694C",2,1,0,4,6,124,44,61],[32,"4787T",2,1,0,4,6,71,74.67,114],[33,"1740X",2,2,0,4,48,125,55,70],[34,"86608A",2,2,0,4,36,349,92,120],[35,"4275N",2,2,0,4,36,238,132,175],[36,"41103X",2,2,0,4,30,131,57,117],[37,"4253W",2,2,0,4,24,175,81.75,130],[38,"86608C",2,2,0,4,24,126,55.75,100],[39,"86608B",2,2,0,4,24,83,53.75,135],[40,"54088B",2,2,0,4,18,100,55.5,117],[41,"41103C",2,2,0,4,12,196,55.75,115],[42,"3708E",1,2,0,2,24,209,96,122],[43,"76371B",1,2,0,2,24,133,66.67,73],[44,"14683D",1,2,0,2,18,137,68.33,118],[45,"92641C",1,2,0,2,12,211,74.33,118],[46,"2813X",1,2,0,2,12,86,40.33,90],[47,"4694B",1,2,0,2,6,122,64,114],[48,"12305A",1,2,0,2,6,108,52.67,82],[49,"19951C",1,2,0,2,0,225,77.67,125],[50,"96969W",1,2,0,2,0,211,83.67,95],[51,"14683C",1,3,0,2,48,274,77.75,105],[52,"81819M",1,3,0,2,30,164,57.75,100],[53,"3708Z",1,3,0,2,24,103,26.25,45],[54,"36688Y",1,3,0,2,12,161,67,130],[55,"54088A",1,3,0,2,0,193,50.25,93],[56,"76371A",0,4,0,0,24,210,52.5,85],[57,"14683A",0,3,0,0,18,149,49.67,112],[58,"30410X",0,3,0,0,18,132,44,55],[59,"86608D",0,3,0,0,18,119,39.67,53],[60,"3708V",0,4,0,0,18,62,15.5,32],[61,"4253V",0,3,0,0,12,211,70.33,85],[62,"3708X",0,3,0,0,12,106,35.33,53],[63,"77878X",0,3,0,0,12,52,17.33,52],[64,"12305B",0,3,0,0,0,104,34.67,68],[65,"4253N",0,3,0,0,0,91,30.33,73],[66,"77878Z",0,3,0,0,0,78,26,63]];
+// [name, scheduled, field, our colour, partners, opponents, our score, their score, played]
+let M = [["Qualifier #10","2026-12-17T02:15:00-05:00","Field Skytech","red",["86608C"],["96969Z","77878Z"],100,15,true],["Qualifier #25","2026-12-17T03:30:00-05:00","Field Skytech","blue",["96969Y"],["81819X","14683C"],86,58,true],["Qualifier #36","2026-12-17T20:10:00-05:00","Field Unimicron","blue",["4694C"],["3708X","3708Z"],38,30,true],["Qualifier #52","2026-12-17T21:45:00-05:00","Field Skytech","blue",["2813Z"],["86608A","54088A"],97,80,true],["Qualifier #72","2026-12-18T00:25:00-05:00","Field Unimicron","red",["19951C"],["36688Y","4787T"],0,0,false],["Qualifier #95","2026-12-18T02:35:00-05:00","Field Kingston","red",["76371B"],["17022A","4275N"],0,0,false],["Qualifier #103","2026-12-18T03:15:00-05:00","Field Skytech","red",["86608D"],["36688X","77878X"],0,0,false],["Qualifier #121","2026-12-18T20:30:00-05:00","Field Skytech","blue",["66994V"],["14683D","92641C"],0,0,false]];
+
+let EVNAME = "PAS-VEX V5RC High School Signature Event · Dec 17–19", LIVE = false, CONN = "connecting";
+let T = {}, N = 0, MAXAVG = 1, me, nxt, role = {};
+const BLANK = {rank:'–',w:0,l:0,t:0,wp:0,ap:0,sp:0,avg:0,hi:0};
+function derive(){
+  T = {}; R.forEach(r => T[r[1]] = {rank:r[0],team:r[1],w:r[2],l:r[3],t:r[4],wp:r[5],ap:r[6],sp:r[7],avg:r[8],hi:r[9]});
+  N = R.length; MAXAVG = Math.max(1, ...R.map(r => r[8]));
+  me = T[ME] || BLANK;
+  nxt = M.find(m => !m[8]);
+  role = {};
+  M.forEach(m => { m[4].forEach(n => role[n] = 'p'); m[5].forEach(n => role[n] = role[n] === 'p' ? 'b' : 'o'); });
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tpe = new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Taipei',weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+const when = s => tpe.format(new Date(s));
+const rec = t => `${t.w}-${t.l}-${t.t}`;
+const sisters = n => n !== ME && n.startsWith('14683');
+
+function drawRec(){
+  document.getElementById('rec').innerHTML = [[`#${me.rank}`,`of ${N} teams`],[rec(me),'record'],[me.wp,'WP'],[me.ap,'AP'],[me.sp,'SP']]
+    .map(([v,l]) => `<div><span class="num">${esc(v)}</span><span>${esc(l)}</span></div>`).join('');
+  document.getElementById('ev').textContent = 'KCIS Robotics B · ' + EVNAME;
+}
+
+const sum = ns => ns.reduce((a,n) => a + (T[n]?.avg || 0), 0);
+
+function tmCard(n, isMe){
+  const t = T[n] || BLANK;
+  return `<div class="tm${isMe?' me':''}"><div class="row1"><span class="num">${esc(n)}</span><span class="rk">#${t.rank}</span></div>
+  <div class="st">${rec(t)} · avg ${t.avg} · high ${t.hi}${sisters(n)?' · sister team':''}</div>
+  <div class="bar" aria-hidden="true"><i style="width:${(t.avg/MAXAVG*100).toFixed(1)}%"></i></div></div>`;
+}
+
+function countdown(s){
+  const d = Math.round((new Date(s) - Date.now())/60000);
+  if (d > 90) return `in ${Math.floor(d/60)} h ${d%60} min`;
+  if (d > 0) return `in ${d} min`;
+  if (d > -30) return 'due now, may run late';
+  return 'running behind schedule';
+}
+
+function drawBoard(){
+  const el = document.getElementById('board');
+  if (!nxt){ el.innerHTML = '<h2>All qualifiers played</h2>'; return; }
+  const [name, sch, field, col, par, opp] = nxt;
+  const ours = [ME, ...par], theirs = opp;
+  const a = sum(ours), b = sum(theirs), pa = a/(a+b)*100;
+  const usSide = `<div class="side ${col}"><h3>Us · ${col} alliance</h3>${ours.map(n => tmCard(n, n===ME)).join('')}</div>`;
+  const themSide = `<div class="side ${col==='red'?'blue':'red'}"><h3>Opponents</h3>${theirs.map(n => tmCard(n,false)).join('')}</div>`;
+  const mid = `<div class="vs"><small>Next match</small><span class="num">${esc(name.replace('Qualifier #','Q'))}</span><span class="when" id="cd">${countdown(sch)}</span><small>${esc(when(sch))}<br>${esc(field)}</small></div>`;
+  const leftIsRed = col === 'red';
+  el.innerHTML = `<div class="board">${leftIsRed ? usSide + mid + themSide : themSide + mid + usSide}</div>
+  <div class="edge"><div class="meter" role="img" aria-label="Our alliance averages ${a.toFixed(0)} points combined, opponents ${b.toFixed(0)}">
+  <b style="width:${leftIsRed?pa:100-pa}%;background:var(--red)"></b><b style="flex:1;background:var(--blue)"></b></div>
+  <p>Our alliance averages <strong>${a.toFixed(0)}</strong> points combined, the opponents average <strong>${b.toFixed(0)}</strong>. ${a>b*1.1?'We look favoured.':b>a*1.1?'This one will be tough.':'Close match on paper.'}</p></div>`;
+}
+
+function teamLine(n){
+  const t = T[n] || BLANK;
+  return `<div class="t${n===ME?' me':''}"><b>${esc(n)}</b><span>#${t.rank} · ${rec(t)} · avg ${t.avg}</span></div>`;
+}
+
+function drawList(){
+  document.getElementById('list').innerHTML = M.map(m => {
+    const [name, sch, field, col, par, opp, us, them, played] = m;
+    const oc = col==='red'?'blue':'red';
+    const a = sum([ME,...par]), b = sum(opp);
+    let res;
+    if (played) res = `<span class="pill ${us>them?'w':'l'}">${us>them?'Won':us<them?'Lost':'Tie'}</span><span class="num">${us}–${them}</span>`;
+    else res = `<span class="pill ${m===nxt?'up':'f'}">${m===nxt?'Next':'Upcoming'}</span><small>Avg ${a.toFixed(0)} vs ${b.toFixed(0)}</small>`;
+    const ourBox = `<div class="al ${col}"><h4>Us · ${col}</h4>${[ME,...par].map(teamLine).join('')}</div>`;
+    const oppBox = `<div class="al ${oc}"><h4>Opponents · ${oc}</h4>${opp.map(teamLine).join('')}</div>`;
+    return `<article class="m"><div class="meta"><span class="num">${esc(name.replace('Qualifier #','Q'))}</span><div>${esc(when(sch))}<br>${esc(field)}</div></div>${ourBox}${oppBox}<div class="res">${res}</div></article>`;
+  }).join('');
+}
+
+const q =document.getElementById('q'), only = document.getElementById('only');
+function drawTable(){
+  const s = q.value.trim().toUpperCase();
+  const rows = R.filter(r => (!s || r[1].includes(s)) && (!only.checked || role[r[1]] || r[1]===ME));
+  document.querySelector('#tbl tbody').innerHTML = rows.map(r => {
+    const n = r[1], k = n===ME ? 'me' : (role[n]==='b' ? 'p' : role[n] || '');
+    const tag = n===ME ? '' : role[n]==='p' ? '<span class="tag p">partner</span>' : role[n]==='o' ? '<span class="tag o">opponent</span>' : role[n]==='b' ? '<span class="tag b">both</span>' : '';
+    return `<tr class="${k}"><td>${r[0]}</td><td>${esc(n)}${tag}</td><td>${r[2]}-${r[3]}-${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td><td>${r[7]}</td><td>${r[8]}</td><td>${r[9]}</td></tr>`;
+  }).join('') || '<tr><td colspan="8" style="text-align:center">No team matches that search</td></tr>';
+}
+q.addEventListener('input', drawTable);
+only.addEventListener('change', drawTable);
+
+function ago(s){
+  const d = Math.max(0, Math.round((Date.now() - new Date(s))/60000));
+  return d < 1 ? 'just now' : d < 60 ? `${d} min ago` : `${Math.floor(d/60)} h ${d%60} min ago`;
+}
+function drawStatus(){
+  const st = document.getElementById('status');
+  const stale = (Date.now() - new Date(SNAP)) > 30*60000;
+  st.className = 'status ' + (LIVE && !stale ? 'on' : 'off');
+  const pre = LIVE ? (stale ? 'No new data lately · updated ' : 'Live · updated ')
+    : CONN === 'connecting' ? 'Loading latest… · saved copy from '
+    : 'Offline · saved copy from ';
+  st.textContent = pre + ago(SNAP);
+  document.getElementById('foot').innerHTML = `Data from VEX Events, last pulled ${esc(when(SNAP))} Taipei time. Standings refresh automatically about every 5 to 10 minutes, and this page picks them up without reloading. Source: <a href="https://events.vex.com/teams/V5RC/14683B">events.vex.com team page</a>. WP is win points, AP autonomous points, SP strength-of-schedule points.`;
+}
+function drawAll(){ derive(); drawRec(); drawBoard(); drawList(); drawTable(); drawStatus(); }
+drawAll();
+const tick = setInterval(() => { const c = document.getElementById('cd'); if (c && nxt) c.textContent = countdown(nxt[1]); drawStatus(); }, 30000);
+
+// Live data: a GitHub Action refreshes data.json every few minutes; re-read it every minute.
+async function load(){
+  try {
+    const res = await fetch('data.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const d = await res.json();
+    if (!Array.isArray(d.ranks) || !Array.isArray(d.matches) || !d.ranks.length) throw new Error('bad data');
+    CONN = 'ok';
+    if (!(LIVE && d.snap === SNAP)) {
+      R = d.ranks; M = d.matches; SNAP = d.snap || SNAP; LIVE = true;
+      if (d.eventName) EVNAME = String(d.eventName);
+      drawAll();
+    } else drawStatus();
+  } catch (e) { console.warn('data.json load failed', e); if (!LIVE) { CONN = 'none'; drawStatus(); } }
+}
+load();
+const poll = setInterval(load, 60000);
+addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+
+}
+</script>
+</body>
+</html>
