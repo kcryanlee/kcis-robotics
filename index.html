@@ -163,13 +163,13 @@ footer a{color:inherit}
 <section class="band" id="skills" style="padding-top:0">
   <div class="wrap">
     <h2>Skills challenge</h2>
-    <p class="sub">Best driver and autonomous coding runs at this event. Skills rank adds the two best scores together.</p>
+    <p class="sub">Best Auto (autonomous coding) and Driver runs at this event. Skills rank adds the two best scores together.</p>
     <div class="sk"><div class="skme" id="skme"></div><div class="skchart" id="sktop"></div></div>
     <div class="tools">
       <input type="search" id="sq" placeholder="Find a team in skills" aria-label="Find a team in skills">
       <label class="chk"><input type="checkbox" id="sonly"> Only teams in our matches</label>
     </div>
-    <div class="scroll"><table id="stbl"><thead><tr><th>Rank</th><th>Team</th><th>Total</th><th>Driver</th><th>Tries</th><th>Auton coding</th><th>Tries</th></tr></thead><tbody></tbody></table></div>
+    <div class="scroll"><table id="stbl"><thead><tr><th>Rank</th><th>Team</th><th>Total</th><th>Auto</th><th>Auto tries</th><th>Driver</th><th>Driver tries</th></tr></thead><tbody></tbody></table></div>
   </div>
 </section>
 
@@ -181,7 +181,7 @@ footer a{color:inherit}
       <input type="search" id="q" placeholder="Find a team, like 2813Z" aria-label="Find a team">
       <label class="chk"><input type="checkbox" id="only"> Only teams in our matches</label>
     </div>
-    <div class="scroll"><table id="tbl"><thead><tr><th>Rank</th><th>Team</th><th>W-L-T</th><th>WP</th><th>AP</th><th>SP</th><th>Avg</th><th>High</th><th>Skills rank</th><th>Skills pts</th></tr></thead><tbody></tbody></table></div>
+    <div class="scroll"><table id="tbl"><thead><tr><th>Rank</th><th>Team</th><th>W-L-T</th><th>WP</th><th>AP</th><th>SP</th><th>Avg</th><th>High</th><th>Skills rank</th><th>Auto</th><th>Driver</th><th>Skills total</th></tr></thead><tbody></tbody></table></div>
   </div>
 </section>
 
@@ -201,7 +201,7 @@ let M = [["Qualifier #10","2026-12-17T02:15:00-05:00","Field Skytech","red",["86
 let EVNAME = "PAS-VEX V5RC High School Signature Event · Dec 17–19", LIVE = false, CONN = "connecting";
 let SK = [], SKM = {}; // [rank, team, total, driver, driverTries, auton, autonTries]
 const skRank = n => SKM[n] ? `Skills #${esc(SKM[n][0])}` : 'Skills –';
-const skPts = n => SKM[n] ? `${SKM[n][2]} pts (driver ${SKM[n][3]}, auton ${SKM[n][5]})` : 'no skills runs yet';
+const skPts = n => SKM[n] ? `Auto ${SKM[n][5]} + Driver ${SKM[n][3]} = ${SKM[n][2]} pts` : 'no skills runs yet';
 let T = {}, N = 0, MAXAVG = 1, me, nxt, role = {};
 const BLANK = {rank:'–',w:0,l:0,t:0,wp:0,ap:0,sp:0,avg:0,hi:0};
 function derive(){
@@ -261,7 +261,7 @@ function drawBoard(){
 
 function teamLine(n){
   const t = T[n] || BLANK;
-  return `<div class="t${n===ME?' me':''}"><b>${esc(n)}</b><span><em>Rank #${t.rank}</em> · ${rec(t)} · avg ${t.avg}<br>${SKM[n] ? `<em>${skRank(n)}</em> · ${SKM[n][2]} pts` : 'No skills runs yet'}</span></div>`;
+  return `<div class="t${n===ME?' me':''}"><b>${esc(n)}</b><span><em>Rank #${t.rank}</em> · ${rec(t)} · avg ${t.avg}<br>${SKM[n] ? `<em>${skRank(n)}</em> · Auto ${SKM[n][5]} · Driver ${SKM[n][3]} · Total ${SKM[n][2]}` : 'No skills runs yet'}</span></div>`;
 }
 
 function drawList(){
@@ -285,8 +285,8 @@ function drawTable(){
   document.querySelector('#tbl tbody').innerHTML = rows.map(r => {
     const n = r[1], k = n===ME ? 'me' : (role[n]==='b' ? 'p' : role[n] || '');
     const tag = n===ME ? '' : role[n]==='p' ? '<span class="tag p">partner</span>' : role[n]==='o' ? '<span class="tag o">opponent</span>' : role[n]==='b' ? '<span class="tag b">both</span>' : '';
-    return `<tr class="${k}"><td>${r[0]}</td><td>${esc(n)}${tag}</td><td>${r[2]}-${r[3]}-${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td><td>${r[7]}</td><td>${r[8]}</td><td>${r[9]}</td><td>${SKM[n] ? '#' + esc(SKM[n][0]) : '–'}</td><td>${SKM[n] ? SKM[n][2] : '–'}</td></tr>`;
-  }).join('') || '<tr><td colspan="10" style="text-align:center">No team matches that search</td></tr>';
+    return `<tr class="${k}"><td>${r[0]}</td><td>${esc(n)}${tag}</td><td>${r[2]}-${r[3]}-${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td><td>${r[7]}</td><td>${r[8]}</td><td>${r[9]}</td><td>${SKM[n] ? '#' + esc(SKM[n][0]) : '–'}</td><td>${SKM[n] ? SKM[n][5] : '–'}</td><td>${SKM[n] ? SKM[n][3] : '–'}</td><td>${SKM[n] ? SKM[n][2] : '–'}</td></tr>`;
+  }).join('') || '<tr><td colspan="12" style="text-align:center">No team matches that search</td></tr>';
 }
 q.addEventListener('input', drawTable);
 only.addEventListener('change', drawTable);
@@ -316,20 +316,20 @@ function drawSkills(){
   } else {
     const [rk, , tot, d, da, p, pa] = mine;
     const notes = [];
-    if (!pa) notes.push('Autonomous coding has not been tried yet: any score there adds straight to the total.');
+    if (!pa) notes.push('Auto has not been tried yet: any Auto score adds straight to the total.');
     if (ten && mine[0] > 10) notes.push(`${ten[2] - tot + 1} more points would pass the current #10 (${esc(ten[1])}, ${ten[2]}).`);
     if (top && top[1] !== ME) notes.push(`Leader ${esc(top[1])} has ${top[2]}.`);
     el.innerHTML = `<h3>14683B skills</h3>
       <div class="skrow"><div><span class="num y">#${esc(rk)}</span><span>of ${SK.length} teams with runs</span></div><div><span class="num">${tot}</span><span>total points</span></div></div>
-      <div class="skparts"><div><b>${d}</b><small>Driver · ${da} of 3 tries</small></div><div><b>${p}</b><small>Auton coding · ${pa} of 3 tries</small></div></div>
+      <div class="skparts"><div><b>${p}</b><small>Auto · ${pa} of 3 tries</small></div><div><b>${d}</b><small>Driver · ${da} of 3 tries</small></div></div>
       <p class="sknote">${notes.join(' ')}</p>`;
   }
   const show = SK.slice(0, 10);
   if (mine && !show.includes(mine)) show.push(mine);
   document.getElementById('sktop').innerHTML = `<h3>Top 10${mine && mine[0] > 10 ? ' and us' : ''}</h3>
-    <div class="key"><span><i style="background:var(--blue)"></i>Driver</span><span><i style="background:var(--red)"></i>Auton coding</span></div>` +
+    <div class="key"><span><i style="background:var(--blue)"></i>Driver</span><span><i style="background:var(--red)"></i>Auto</span></div>` +
     show.map(s => `<div class="br${s[1]===ME?' me':''}"><span class="rk">#${esc(s[0])}</span><span class="nm">${esc(s[1])}</span>
-      <span class="tr" role="img" aria-label="Driver ${s[3]}, auton coding ${s[5]}"><i class="d" style="width:${(s[3]/maxT*100).toFixed(1)}%"></i><i class="p" style="width:${(s[5]/maxT*100).toFixed(1)}%"></i></span><span class="v">${s[2]}</span></div>`).join('');
+      <span class="tr" role="img" aria-label="Auto ${s[5]}, driver ${s[3]}"><i class="d" style="width:${(s[3]/maxT*100).toFixed(1)}%"></i><i class="p" style="width:${(s[5]/maxT*100).toFixed(1)}%"></i></span><span class="v">${s[2]}</span></div>`).join('');
   drawSkTable();
 }
 const sq = document.getElementById('sq'), sonly = document.getElementById('sonly');
@@ -339,7 +339,7 @@ function drawSkTable(){
   document.querySelector('#stbl tbody').innerHTML = rows.map(r => {
     const n = r[1], k = n===ME ? 'me' : (role[n]==='b' ? 'p' : role[n] || '');
     const tag = n===ME ? '' : role[n]==='p' ? '<span class="tag p">partner</span>' : role[n]==='o' ? '<span class="tag o">opponent</span>' : role[n]==='b' ? '<span class="tag b">both</span>' : '';
-    return `<tr class="${k}"><td>${esc(r[0])}</td><td>${esc(n)}${tag}</td><td><strong>${r[2]}</strong></td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td></tr>`;
+    return `<tr class="${k}"><td>${esc(r[0])}</td><td>${esc(n)}${tag}</td><td><strong>${r[2]}</strong></td><td>${r[5]}</td><td>${r[6]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`;
   }).join('') || `<tr><td colspan="7" style="text-align:center">${SK.length ? 'No team matches that search' : 'No skills runs yet'}</td></tr>`;
 }
 sq.addEventListener('input', drawSkTable);
